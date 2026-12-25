@@ -1,0 +1,12 @@
+[
+  {"id": 1, "title": "VPN not connecting", "description": "Server unreachable, urgent"},
+  {"id": 2, "title": "Forgot password", "description": "Need a password reset"},
+  {"id": 3, "title": "Report page error", "description": "Application shows an error"},
+  {"id": 4, "title": "Invoice is wrong", "description": "Billing payment duplicated, need a refund"},
+  {"id": 5, "title": "Keyboard not working", "description": "Laptop keyboard keys are stuck"},
+  {"id": 6, "title": "Office chair", "description": "Chair wheel is loose"},
+  {"id": 7, "title": "Login denied", "description": "No permission to login"},
+  {"id": 8, "title": "Printer jam", "description": "Printer paper is stuck"},
+  {"id": 9, "title": "Wifi is slow", "description": "Internet keeps dropping"},
+  {"id": 10, "title": "Application crash", "description": "Urgent bug, it crashes on save"}
+]

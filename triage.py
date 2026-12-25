@@ -1,3 +1,4 @@
+import json
 from dataclasses import dataclass
 
 @dataclass
@@ -31,13 +32,9 @@ def detect_category(ticket: Ticket) -> str:
             return category
     return "general"
 
-tickets = [
-    Ticket(1, "Server down", "Production server is down since 9am"),
-    Ticket(2, "Password reset", "Forgot my password, need access"),
-    Ticket(3, "Slow report", "Monthly report takes 10 minutes"),
-    Ticket(4, "subscription billing", "subscription did not add the dealer's wallet"),
-    Ticket(5, "general issue", "issue with the machine telemetry")
-]
-
-for ticket in tickets:
-    print(ticket.id, classify(ticket), detect_category(ticket))
+if __name__ == "__main__":
+    with open("tickets.json") as file:
+        data = json.load(file)
+    tickets = [Ticket(**item) for item in data]
+    for ticket in tickets:
+        print(ticket.id, classify(ticket), detect_category(ticket))

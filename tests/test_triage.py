@@ -1,0 +1,50 @@
+from triage import load_category_keywords, load_tickets, classify, detect_category, Ticket
+
+def make_ticket(title: str, description: str) -> Ticket:
+    return Ticket(id=99, title=title, description=description)
+
+def test_load_category_keywords():
+    keywords = load_category_keywords()
+    assert isinstance(keywords, dict)
+    assert "access" in keywords
+    assert "network" in keywords
+
+def test_urgent_ticket_is_p1():
+    ticket = make_ticket("VPN not connecting", "Server unreachable, urgent")
+    assert classify(ticket) == "P1 - Urgent"
+
+
+def test_password_ticket_is_access_request():
+    ticket = make_ticket("Forgot password", "Need a password reset")
+    assert classify(ticket) == "P3 - Access request"
+
+
+def test_normal_ticket_is_p2():
+    ticket = make_ticket("Report page error", "Application shows an error")
+    assert classify(ticket) == "P2 - Normal"
+
+
+def test_billing_category():
+    ticket = make_ticket("Invoice is wrong", "Billing payment duplicated")
+    assert detect_category(ticket) == "billing"
+
+
+def test_hardware_category():
+    ticket = make_ticket("Keyboard not working", "Laptop keyboard keys are stuck")
+    assert detect_category(ticket) == "hardware"
+
+
+def test_unknown_ticket_falls_back_to_general():
+    ticket = make_ticket("Office chair", "Chair wheel is loose")
+    assert detect_category(ticket) == "general"
+
+
+def test_access_wins_over_network():
+    ticket = make_ticket("Password reset", "Password reset for wifi")
+    assert detect_category(ticket) == "access"
+
+
+def test_load_tickets_reads_json():
+    tickets = load_tickets()
+    assert len(tickets) >= 10
+    assert isinstance(tickets[0], Ticket)

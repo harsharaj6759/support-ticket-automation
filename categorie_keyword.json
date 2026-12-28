@@ -1,0 +1,8 @@
+{
+  "access": ["password", "access", "login", "permission"],
+  "network": ["vpn", "network", "server", "internet", "wifi"],
+  "hardware": ["keyboard", "mouse", "monitor", "laptop", "printer"],
+  "billing": ["invoice", "billing", "payment", "refund"],
+  "software": ["report", "application", "error", "bug", "crash"]
+}
+

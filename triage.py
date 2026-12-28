@@ -17,7 +17,7 @@ URGENT_WORDS = ["urgent", "down", "Outage", "Stolen", "cannot login", "data loss
 #     "software": ["report", "application", "error", "bug", "crash"],
 # }
 
-def load_category_keywords(path: str = "categorie_keyword.json")  -> dict[str, list[str]]:
+def load_category_keywords(path: str = "category_keywords.json")  -> dict[str, list[str]]:
     with open(path) as file:
         data = json.load(file)
     return {category: keywords for category, keywords in data.items()}

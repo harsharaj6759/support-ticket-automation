@@ -1,5 +1,7 @@
+import re
 import json
 from dataclasses import dataclass
+
 
 @dataclass
 class Ticket:
@@ -17,6 +19,9 @@ URGENT_WORDS = ["urgent", "down", "Outage", "Stolen", "cannot login", "data loss
 #     "software": ["report", "application", "error", "bug", "crash"],
 # }
 
+def contains_keyword(text: str, keyword: str) -> bool:
+    return re.search(rf"\b{re.escape(keyword)}\b", text) is not None
+
 def load_category_keywords(path: str = "category_keywords.json")  -> dict[str, list[str]]:
     with open(path) as file:
         data = json.load(file)
@@ -26,16 +31,16 @@ CATEGORY_KEYWORDS = load_category_keywords()
 
 def classify(ticket: Ticket) -> str:
     text = f"{ticket.title} {ticket.description}".lower()
-    if any(word in text for word in URGENT_WORDS):
+    if any(contains_keyword(text, word) for word in URGENT_WORDS):
         return "P1 - Urgent"
-    if "password" in text or "access" in text:
+    if any(contains_keyword(text, keyword) for keyword in ["password", "access"]):
         return "P3 - Access request"
     return "P2 - Normal"
 
 def detect_category(ticket: Ticket) -> str:
     text = f"{ticket.title} {ticket.description}".lower()
     for category, keywords in CATEGORY_KEYWORDS.items():
-        if any(word in text for word in keywords):
+        if any(contains_keyword(text, keyword) for keyword in keywords):
             return category
     return "general"
 

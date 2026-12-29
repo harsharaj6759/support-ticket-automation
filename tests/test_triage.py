@@ -48,3 +48,25 @@ def test_load_tickets_reads_json():
     tickets = load_tickets()
     assert len(tickets) >= 10
     assert isinstance(tickets[0], Ticket)
+
+def test_uppercase_urgent_still_p1():
+    ticket = make_ticket("Server Down", "The server is down")
+    assert classify(ticket) == "P1 - Urgent"
+
+def test_empty_description_uses_title():
+    ticket = make_ticket("Forgot password", "")
+    assert classify(ticket) == "P3 - Access request"
+    assert detect_category(ticket) == "access"
+
+def test_empty_title_and_description_falls_back_to_general():
+    ticket = make_ticket("", "")
+    assert classify(ticket) == "P2 - Normal"
+    assert detect_category(ticket) == "general"
+
+def test_category_keywork_inside_another_word():
+    ticket = make_ticket("Networking event", "Team lunch planning")
+    assert detect_category(ticket) == "general"
+
+def test_keyword_with_punctuation_matches():
+    ticket = make_ticket("VPN!!!", "It is down again")
+    assert detect_category(ticket) == "network"

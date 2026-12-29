@@ -1,3 +1,6 @@
+import pytest
+from pydantic import ValidationError
+
 from triage.loading import load_tickets, load_category_keywords
 from triage.models import Ticket
 from triage.rules import classify, detect_category
@@ -77,3 +80,23 @@ def test_stolen_keyword_is_urgent():
     ticket = make_ticket("stolen machine", "machine stolen from yard")
     assert classify(ticket) == "P1 - Urgent"
     assert detect_category(ticket) == "general"
+
+def test_model_ticket_rejects_negative_id():
+    with pytest.raises(ValidationError):
+        Ticket(id=-1, title="Negative ID", description="This should fail")
+
+def test_model_ticket_rejects_empty_title():
+    with pytest.raises(ValidationError):
+        Ticket(id=1, title="", description="This should fail")
+
+def test_model_ticket_accepts_empty_description():
+    ticket = Ticket(id=1, title="Valid Title", description="")
+    assert ticket.description == ""
+
+def test_model_ticket_rejects_extra_fields():
+    with pytest.raises(ValidationError):
+        Ticket(id=1, title="Valid Title", description="", extra_field="not allowed")
+
+def test_model_id_field_rejects_non_integer():
+    with pytest.raises(ValidationError):
+        Ticket(id="5", title="Valid Title", description="")

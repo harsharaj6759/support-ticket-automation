@@ -1,7 +1,9 @@
-from dataclasses import dataclass
+from pydantic import BaseModel, ConfigDict, Field
 
-@dataclass
-class Ticket:
-    id: int
-    title: str
-    description: str
+
+class Ticket(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: int = Field(gt=0, strict=True)
+    title: str = Field(min_length=1)
+    description: str = Field(default="")

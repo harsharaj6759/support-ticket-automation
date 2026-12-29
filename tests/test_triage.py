@@ -1,4 +1,6 @@
-from triage import load_category_keywords, load_tickets, classify, detect_category, Ticket
+from triage.loading import load_tickets, load_category_keywords
+from triage.models import Ticket
+from triage.rules import classify, detect_category
 
 def make_ticket(title: str, description: str) -> Ticket:
     return Ticket(id=99, title=title, description=description)
@@ -70,3 +72,8 @@ def test_category_keywork_inside_another_word():
 def test_keyword_with_punctuation_matches():
     ticket = make_ticket("VPN!!!", "It is down again")
     assert detect_category(ticket) == "network"
+
+def test_stolen_keyword_is_urgent():
+    ticket = make_ticket("stolen machine", "machine stolen from yard")
+    assert classify(ticket) == "P1 - Urgent"
+    assert detect_category(ticket) == "general"

@@ -63,10 +63,9 @@ def test_empty_description_uses_title():
     assert classify(ticket) == "P3 - Access request"
     assert detect_category(ticket) == "access"
 
-def test_empty_title_and_description_falls_back_to_general():
-    ticket = make_ticket("", "")
-    assert classify(ticket) == "P2 - Normal"
-    assert detect_category(ticket) == "general"
+def test_empty_title_is_rejected():
+    with pytest.raises(ValidationError):
+        Ticket(id=1, title="", description="Missing title")
 
 def test_category_keywork_inside_another_word():
     ticket = make_ticket("Networking event", "Team lunch planning")
@@ -100,3 +99,20 @@ def test_model_ticket_rejects_extra_fields():
 def test_model_id_field_rejects_non_integer():
     with pytest.raises(ValidationError):
         Ticket(id="5", title="Valid Title", description="")
+
+def test_load_tickets_missing_file(tmp_path):
+    missing_file = tmp_path / "nope.json"
+    with pytest.raises(FileNotFoundError):
+        load_tickets(str(missing_file))
+
+def test_load_tickets_invalid_json(tmp_path):
+    invalid_json_file = tmp_path / "invalid.json"
+    invalid_json_file.write_text("{invalid json}")
+    with pytest.raises(ValueError):
+        load_tickets(str(invalid_json_file))
+
+def test_load_tickets_invalid_ticket(tmp_path):
+    invalid_ticket_file = tmp_path / "invalid_ticket.json"
+    invalid_ticket_file.write_text('[{"id": 1, "title": "", "description": "Missing title"}]')
+    with pytest.raises(ValueError):
+        load_tickets(str(invalid_ticket_file))

@@ -9,12 +9,14 @@ logger = logging.getLogger(__name__)
 
 def main() -> None:
     try:
-        tickets = load_tickets()
+        tickets, errors = load_tickets()
     except (FileNotFoundError, ValueError) as error:
         logger.error("%s", error)
         sys.exit(1)
 
-    logger.info("Loaded %d tickets", len(tickets))
+    for error in errors:
+        logger.warning("%s", error)
+    logger.info("Loaded %d tickets, rejected %d", len(tickets), len(errors))
     for ticket in tickets:
         print(ticket.id, classify(ticket), detect_category(ticket))
 

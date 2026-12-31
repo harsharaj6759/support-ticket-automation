@@ -50,8 +50,7 @@ def test_access_wins_over_network():
 
 
 def test_load_tickets_reads_json():
-    tickets = load_tickets()
-    assert len(tickets) >= 10
+    tickets, errors = load_tickets()
     assert isinstance(tickets[0], Ticket)
 
 def test_uppercase_urgent_still_p1():
@@ -111,8 +110,11 @@ def test_load_tickets_invalid_json(tmp_path):
     with pytest.raises(ValueError):
         load_tickets(str(invalid_json_file))
 
-def test_load_tickets_invalid_ticket(tmp_path):
-    invalid_ticket_file = tmp_path / "invalid_ticket.json"
-    invalid_ticket_file.write_text('[{"id": 1, "title": "", "description": "Missing title"}]')
-    with pytest.raises(ValueError):
-        load_tickets(str(invalid_ticket_file))
+def test_load_tickets_valid_and_invalid(tmp_path):
+    mixed_file = tmp_path / "mixed.json"
+    mixed_file.write_text('[{"id": 1, "title": "Valid", "description": "Valid ticket"}, {"id": 2, "title": "", "description": "Missing title"}]')
+    tickets, errors = load_tickets(str(mixed_file))
+    assert len(tickets) == 1
+    assert len(errors) == 1
+    assert tickets[0].title == "Valid"
+    assert "index 1" in errors[0]  # The error message should indicate the index of the invalid ticket

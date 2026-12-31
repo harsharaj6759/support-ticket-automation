@@ -4,6 +4,8 @@ from pydantic import ValidationError
 from triage.loading import load_tickets, load_category_keywords
 from triage.models import Ticket
 from triage.rules import classify, detect_category
+from triage.__main__ import parse_args
+from triage.report import build_report
 
 def make_ticket(title: str, description: str) -> Ticket:
     return Ticket(id=99, title=title, description=description)
@@ -118,3 +120,23 @@ def test_load_tickets_valid_and_invalid(tmp_path):
     assert len(errors) == 1
     assert tickets[0].title == "Valid"
     assert "index 1" in errors[0]  # The error message should indicate the index of the invalid ticket
+
+def test_parse_args_defaults():
+    args = parse_args([])
+    assert args.input == "tickets.json"
+    assert args.output is None
+    assert args.verbose is False
+
+
+def test_parse_args_custom():
+    args = parse_args(["--input", "in.json", "--output", "out.json", "--verbose"])
+    assert args.input == "in.json"
+    assert args.output == "out.json"
+    assert args.verbose is True
+
+
+def test_build_report_shape():
+    report = build_report([make_ticket("VPN down", "Server unreachable, urgent")])
+    assert report == [
+        {"id": 99, "title": "VPN down", "priority": "P1 - Urgent", "category": "network"}
+    ]

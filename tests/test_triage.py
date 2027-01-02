@@ -1,9 +1,11 @@
 import json
 
+import httpx
 import pytest
 from pydantic import ValidationError
 
 from triage.__main__ import parse_args
+from triage.client import fetch_post
 from triage.loading import load_category_keywords, load_tickets
 from triage.models import Ticket
 from triage.report import build_report
@@ -175,3 +177,16 @@ def test_build_report_shape():
             "category": "network",
         }
     ]
+
+
+def test_fetch_post_parses_json():
+    def handler(request):
+        return httpx.Response(200, json={"id": 1, "title": "Hello"})
+
+    transport = httpx.MockTransport(handler)
+    assert fetch_post(1, transport=transport) == {"id": 1, "title": "Hello"}
+
+def test_fetch_post_raises_on_404():
+    transport = httpx.MockTransport(lambda request: httpx.Response(404))
+    with pytest.raises(httpx.HTTPStatusError):
+        fetch_post(99999, transport=transport)

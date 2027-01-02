@@ -1,2 +1,1 @@
-pytest
-pydantic
+pydantic==2.14.4

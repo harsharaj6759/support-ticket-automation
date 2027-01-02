@@ -7,14 +7,17 @@ from triage.rules import classify, detect_category
 from triage.__main__ import parse_args
 from triage.report import build_report
 
+
 def make_ticket(title: str, description: str) -> Ticket:
     return Ticket(id=99, title=title, description=description)
+
 
 def test_load_category_keywords():
     keywords = load_category_keywords()
     assert isinstance(keywords, dict)
     assert "access" in keywords
     assert "network" in keywords
+
 
 def test_urgent_ticket_is_p1():
     ticket = make_ticket("VPN not connecting", "Server unreachable, urgent")
@@ -55,56 +58,69 @@ def test_load_tickets_reads_json():
     tickets, errors = load_tickets()
     assert isinstance(tickets[0], Ticket)
 
+
 def test_uppercase_urgent_still_p1():
     ticket = make_ticket("Server Down", "The server is down")
     assert classify(ticket) == "P1 - Urgent"
+
 
 def test_empty_description_uses_title():
     ticket = make_ticket("Forgot password", "")
     assert classify(ticket) == "P3 - Access request"
     assert detect_category(ticket) == "access"
 
+
 def test_empty_title_is_rejected():
     with pytest.raises(ValidationError):
         Ticket(id=1, title="", description="Missing title")
+
 
 def test_category_keywork_inside_another_word():
     ticket = make_ticket("Networking event", "Team lunch planning")
     assert detect_category(ticket) == "general"
 
+
 def test_keyword_with_punctuation_matches():
     ticket = make_ticket("VPN!!!", "It is down again")
     assert detect_category(ticket) == "network"
+
 
 def test_stolen_keyword_is_urgent():
     ticket = make_ticket("stolen machine", "machine stolen from yard")
     assert classify(ticket) == "P1 - Urgent"
     assert detect_category(ticket) == "general"
 
+
 def test_model_ticket_rejects_negative_id():
     with pytest.raises(ValidationError):
         Ticket(id=-1, title="Negative ID", description="This should fail")
+
 
 def test_model_ticket_rejects_empty_title():
     with pytest.raises(ValidationError):
         Ticket(id=1, title="", description="This should fail")
 
+
 def test_model_ticket_accepts_empty_description():
     ticket = Ticket(id=1, title="Valid Title", description="")
     assert ticket.description == ""
+
 
 def test_model_ticket_rejects_extra_fields():
     with pytest.raises(ValidationError):
         Ticket(id=1, title="Valid Title", description="", extra_field="not allowed")
 
+
 def test_model_id_field_rejects_non_integer():
     with pytest.raises(ValidationError):
         Ticket(id="5", title="Valid Title", description="")
+
 
 def test_load_tickets_missing_file(tmp_path):
     missing_file = tmp_path / "nope.json"
     with pytest.raises(FileNotFoundError):
         load_tickets(str(missing_file))
+
 
 def test_load_tickets_invalid_json(tmp_path):
     invalid_json_file = tmp_path / "invalid.json"
@@ -112,14 +128,20 @@ def test_load_tickets_invalid_json(tmp_path):
     with pytest.raises(ValueError):
         load_tickets(str(invalid_json_file))
 
+
 def test_load_tickets_valid_and_invalid(tmp_path):
     mixed_file = tmp_path / "mixed.json"
-    mixed_file.write_text('[{"id": 1, "title": "Valid", "description": "Valid ticket"}, {"id": 2, "title": "", "description": "Missing title"}]')
+    mixed_file.write_text(
+        '[{"id": 1, "title": "Valid", "description": "Valid ticket"}, {"id": 2, "title": "", "description": "Missing title"}]'
+    )
     tickets, errors = load_tickets(str(mixed_file))
     assert len(tickets) == 1
     assert len(errors) == 1
     assert tickets[0].title == "Valid"
-    assert "index 1" in errors[0]  # The error message should indicate the index of the invalid ticket
+    assert (
+        "index 1" in errors[0]
+    )  # The error message should indicate the index of the invalid ticket
+
 
 def test_parse_args_defaults():
     args = parse_args([])
@@ -138,5 +160,10 @@ def test_parse_args_custom():
 def test_build_report_shape():
     report = build_report([make_ticket("VPN down", "Server unreachable, urgent")])
     assert report == [
-        {"id": 99, "title": "VPN down", "priority": "P1 - Urgent", "category": "network"}
+        {
+            "id": 99,
+            "title": "VPN down",
+            "priority": "P1 - Urgent",
+            "category": "network",
+        }
     ]

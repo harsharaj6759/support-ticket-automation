@@ -8,10 +8,12 @@ from triage.models import Ticket
 
 logger = logging.getLogger(__name__)
 
+
 def load_urgent_keywords(path: str = "urgent_keywords.json") -> list[str]:
     with open(path) as file:
         data = json.load(file)
-    return data 
+    return data
+
 
 def load_tickets(path: str = "tickets.json") -> tuple[list[Ticket], list[str]]:
     file_path = Path(path)
@@ -32,7 +34,10 @@ def load_tickets(path: str = "tickets.json") -> tuple[list[Ticket], list[str]]:
             errors.append(f"Error in ticket at index {index} at {path}: {error}")
     return tickets, errors
 
-def load_category_keywords(path: str = "category_keywords.json")  -> dict[str, list[str]]:
+
+def load_category_keywords(
+    path: str = "category_keywords.json",
+) -> dict[str, list[str]]:
     with open(path) as file:
         data = json.load(file)
     return {category: keywords for category, keywords in data.items()}

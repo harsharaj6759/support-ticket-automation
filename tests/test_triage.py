@@ -1,11 +1,13 @@
+import json
+
 import pytest
 from pydantic import ValidationError
 
-from triage.loading import load_tickets, load_category_keywords
-from triage.models import Ticket
-from triage.rules import classify, detect_category
 from triage.__main__ import parse_args
+from triage.loading import load_category_keywords, load_tickets
+from triage.models import Ticket
 from triage.report import build_report
+from triage.rules import classify, detect_category
 
 
 def make_ticket(title: str, description: str) -> Ticket:
@@ -57,6 +59,7 @@ def test_access_wins_over_network():
 def test_load_tickets_reads_json():
     tickets, errors = load_tickets()
     assert isinstance(tickets[0], Ticket)
+    assert errors == []
 
 
 def test_uppercase_urgent_still_p1():
@@ -132,7 +135,12 @@ def test_load_tickets_invalid_json(tmp_path):
 def test_load_tickets_valid_and_invalid(tmp_path):
     mixed_file = tmp_path / "mixed.json"
     mixed_file.write_text(
-        '[{"id": 1, "title": "Valid", "description": "Valid ticket"}, {"id": 2, "title": "", "description": "Missing title"}]'
+        json.dumps(
+            [
+                {"id": 1, "title": "Valid", "description": "Valid ticket"},
+                {"id": 2, "title": "", "description": "Missing title"},
+            ]
+        )
     )
     tickets, errors = load_tickets(str(mixed_file))
     assert len(tickets) == 1

@@ -1,6 +1,7 @@
 import re
+
+from triage.loading import load_category_keywords, load_urgent_keywords
 from triage.models import Ticket
-from triage.loading import load_urgent_keywords, load_category_keywords
 
 URGENT_WORDS = load_urgent_keywords()
 
